@@ -24,6 +24,9 @@ def results(rules=ROOT / "AGENTS.md"):
     return "\n".join(lines)
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        print("evaluate: unexpected argument: " + sys.argv[1], file=sys.stderr)
+        sys.exit(2)
     out = results()
     print(out)
     sys.exit(0 if " FAIL " not in out and "/" in out and all(r["ok"] for r in rows()) else 1)
