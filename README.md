@@ -19,7 +19,6 @@ Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanic
 | Out of scope | Code quality, correctness, intent, renames, binary files, submodules and the prose rules in AGENTS.md (see Limitations). |
 | Owner | Michael Puodziukas, michael@puodziukas.dev |
 | Opened | 2026-10-10 |
-| Last verified | 2026-10-25, `good changes passed: 2/2` |
 | Oracle | `python3 evaluate.py`, last line `good changes passed: 2/2`; `python3 mutants.py`, last line `mutants killed 18/18` |
 | Dependencies | Runtime: Python 3 standard library only. Test: pytest (also needed by mutants.py). |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
