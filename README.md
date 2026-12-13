@@ -82,7 +82,7 @@ Lint one fixture yourself: `./agents-lint --rules AGENTS.md --diff fixtures/bad-
 | `agents-lint` exits with code two and prints that no rules were found | The rules file has no fenced block tagged `agents-lint`, or the path given to `--rules` is wrong | Restore the fenced block, or pass the right path; zero rules fails closed on purpose | `./agents-lint --rules AGENTS.md --diff fixtures/good-02-docs-only/change.diff` |
 | `agents-lint` exits with code two and names an unknown rule kind | A rule line in the block uses a kind other than forbid-path, require-paired, forbid-added, commit-message or max-files | Correct the kind on that line | `./agents-lint --rules AGENTS.md --diff fixtures/good-02-docs-only/change.diff` |
 | `mutants.py` prints a LIVE line | A flipped decision or weakened rule that the tests do not detect, which is a gap in `tests/test_proof.py` | Add or tighten a test or a fixture until that line prints RED | `python3 mutants.py` |
-| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install pytest`, or update the pattern in `mutants.py` | `python3 mutants.py` |
+| `mutants.py` prints `control FAIL` or `pattern matched` | The unmodified tests fail in the copy (for example pytest is missing), or the source line a mutant targets has moved | Run `python3 -m pip install --require-hashes -r requirements-dev.txt`, or update the pattern in `mutants.py` | `python3 mutants.py` |
 
 ## Emergency procedure
 
