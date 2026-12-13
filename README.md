@@ -1,8 +1,8 @@
 # agents-md-ci-gate
 
-Proves: disciplined use of agentic coding tools: AGENTS.md rules enforced in CI with planted bad changes. Verify in 60s: `python3 evaluate.py`.
+Demonstrates: AGENTS.md rules enforced mechanically against planted bad changes in synthetic diffs. No agentic coding tool is run or measured here. Verify: `python3 evaluate.py`.
 
-Requirements: Python 3, pytest.
+Requirements: `evaluate.py` and `agents-lint` need only Python 3 and its standard library. The tests and `mutants.py` need pytest, installed from the hash-locked `requirements-dev.txt`.
 
 Where this fits: OWASP LLM Top 10 2025 LLM06 Excessive Agency; NIST AI RMF function GOVERN. Sources in SOURCES.md.
 
@@ -23,16 +23,17 @@ Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanic
 | Opened | 2026-10-10 |
 | Oracle | `python3 evaluate.py`, last line `good changes passed: 2/2`; `python3 mutants.py`, last line `mutants killed 18/18` |
 | Dependencies | Runtime: Python 3 standard library only. Test: pytest (also needed by mutants.py). |
-| Supported platforms | macOS (both oracles measured here, rc=0); Linux through the ubuntu-latest runner in .github/workflows/ci.yml (not measured here). |
+| Supported platforms | macOS (both oracles measured here, rc=0); Linux: `.github/workflows/ci.yml` targets the ubuntu-latest runner, but no Linux run was made for this README, so Linux is not measured. |
 
 ## Quick start
 
 ```bash
+python3 -m pip install --require-hashes -r requirements-dev.txt   # pytest, needed by mutants.py
 python3 evaluate.py
-python3 mutants.py
+python3 mutants.py   # copies the repo and runs the tests once per mutant (one test run takes about 10 s here, so expect it to be slow)
 ```
 
-## Run it in 60 seconds
+## Run the oracle
 
 ```
 python3 evaluate.py
@@ -56,9 +57,9 @@ good changes passed: 2/2
 ```
 <!-- results:end -->
 
-Each fixture under `fixtures/` is a synthetic change (`change.diff`, `message.txt`, `expect.txt`). Every bad change must exit 1 and name its rule; every good change must exit 0 with no output. In CI, run it on a real change with `git diff origin/main...HEAD | ./agents-lint --rules AGENTS.md --diff -`.
+Each fixture under `fixtures/` is a synthetic change (`change.diff`, `message.txt`, `expect.txt`). Every bad change must exit 1 and name its rule; every good change must exit 0 with no output. In CI, run it on a real change with `git log -1 --format=%B > msg.txt; git diff origin/main...HEAD | ./agents-lint --rules AGENTS.md --diff - --message msg.txt`. Without `--message` the commit-subject rule does not run; the diff rules do.
 
-Tests: `python3 -m pytest -q` checks that this README equals the command output, the exit-code contract, that zero rules fails closed (exit 2), and that dropping a rule from `AGENTS.md` makes its fixture slip through.
+Tests: `python3 -m pytest -q` checks that the block between `results:start` and `results:end` equals the `python3 evaluate.py` output, the exit-code contract, that zero rules fails closed (exit 2), and that dropping a rule from `AGENTS.md` makes its fixture slip through.
 
 ## Normal procedure
 
@@ -102,17 +103,18 @@ Synthetic fixtures written for this repo. No real repository, customer or produc
 - "Required test" means a changed file matches a path pattern, not that the test exercises the change.
 - Parses unified diff headers and added lines only; renames, binary files and submodules are not modeled.
 - The prose rules in `AGENTS.md` are not machine-checked.
+- The first commits (2026-10-10) have no recorded oracle output, so the state before 2026-10-25 was not measured.
 
 ## Architecture
 
-| Path | Role | Lines |
-|---|---|---|
-| `agents-lint` | Linter: reads the fenced rules block and a unified diff, prints one line per violation | 76 |
-| `AGENTS.md` | The rules file the gate enforces: a fenced rules block plus prose rules | 20 |
-| `evaluate.py` | The oracle: runs the linter on every fixture and prints one row each plus two counts | 29 |
-| `mutants.py` | Mutation check: edits copies of the linter and the rules block and requires red tests | 71 |
-| `tests/test_proof.py` | Proof tests: README matches output, exit codes, fail closed on zero rules, dropped rule slips through | 46 |
-| `fixtures/` | Synthetic bad and good changes with expected outcomes | none: directory |
+| Path | Role |
+|---|---|
+| `agents-lint` | Linter: reads the fenced rules block and a unified diff, prints one line per violation |
+| `AGENTS.md` | The rules file the gate enforces: a fenced rules block plus prose rules |
+| `evaluate.py` | The oracle: runs the linter on every fixture and prints one row each plus two counts |
+| `mutants.py` | Mutation check: edits copies of the linter and the rules block and requires red tests |
+| `tests/test_proof.py` | Proof tests: README matches output, exit codes, fail closed on zero rules, dropped rule slips through |
+| `fixtures/` | Synthetic bad and good changes with expected outcomes |
 
 Data flow:
 
@@ -149,7 +151,7 @@ Both last lines side by side, copied from the two blocks above:
 
 | Date | Change | Oracle after |
 |---|---|---|
-| 2026-10-25 | Additive restructuring to the README standard: sections added, no old line altered | `python3 evaluate.py` last line `good changes passed: 2/2`; `python3 mutants.py` last line `mutants killed 18/18` |
+| 2026-10-25 | Additive restructuring to the README standard: sections added (`git show e090480 -- README.md` shows the diff) | `python3 evaluate.py` last line `good changes passed: 2/2`; `python3 mutants.py` last line `mutants killed 18/18` |
 | 2026-10-10 | First commits: linter, rules file, synthetic fixtures, tests (date from the repo git log) | none: no oracle output was recorded for those commits |
 
 ## License
