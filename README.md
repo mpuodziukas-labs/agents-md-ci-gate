@@ -2,6 +2,8 @@
 
 Proves: disciplined use of agentic coding tools: AGENTS.md rules enforced in CI with planted bad changes. Verify in 60s: `python3 evaluate.py`.
 
+Requirements: Python 3, pytest.
+
 Where this fits: OWASP LLM Top 10 2025 LLM06 Excessive Agency; NIST AI RMF function GOVERN. Sources in SOURCES.md.
 
 Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanically in CI, so a change that breaks a rule fails the build instead of relying on the agent or the reviewer remembering it.
@@ -38,7 +40,8 @@ python3 evaluate.py
 
 Output:
 
-```
+<!-- results:start -->
+```text
 bad-01-prod-edit               expect no-prod-edits          -> PASS (exit 1)
 bad-02-env-file                expect no-env-files           -> PASS (exit 1)
 bad-03-rule-self-edit          expect no-rule-self-edit      -> PASS (exit 1)
@@ -51,6 +54,7 @@ good-02-docs-only              expect OK                     -> PASS (exit 0)
 bad changes caught: 7/7
 good changes passed: 2/2
 ```
+<!-- results:end -->
 
 Each fixture under `fixtures/` is a synthetic change (`change.diff`, `message.txt`, `expect.txt`). Every bad change must exit 1 and name its rule; every good change must exit 0 with no output. In CI, run it on a real change with `git diff origin/main...HEAD | ./agents-lint --rules AGENTS.md --diff -`.
 
