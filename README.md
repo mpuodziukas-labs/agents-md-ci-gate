@@ -1,6 +1,6 @@
 # agents-md-ci-gate
 
-Demonstrates: AGENTS.md rules enforced mechanically against planted bad changes in synthetic diffs. No agentic coding tool is run or measured here. Verify: `python3 evaluate.py`.
+Shows: AGENTS.md rules enforced mechanically against planted bad changes in synthetic diffs. No agentic coding tool is run or measured here. Verify: `python3 evaluate.py`.
 
 Requirements: `evaluate.py` and `agents-lint` need only Python 3 and its standard library. The tests and `mutants.py` need pytest, installed from the hash-locked `requirements-dev.txt`.
 
