@@ -25,6 +25,10 @@ Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanic
 | Dependencies | Runtime: Python 3 standard library only. Test: pytest (also needed by mutants.py). |
 | Supported platforms | macOS (both oracles measured here, rc=0); Linux: `.github/workflows/ci.yml` targets the ubuntu-latest runner, but no Linux run was made for this README, so Linux is not measured. |
 
+## Selftest
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Quick start
 
 ```bash
