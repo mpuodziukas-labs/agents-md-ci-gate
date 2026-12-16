@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- docs: first-screen if/then block, control map with OSCAL file, plainer README prose
+
 ## 2026-12-13
 - docs: quickstart and selftest entry point
 - docs: README claims reconciled with code after hostile review

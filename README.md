@@ -2,11 +2,29 @@
 
 Shows: AGENTS.md rules enforced mechanically against planted bad changes in synthetic diffs. No agentic coding tool is run or measured here. Verify: `python3 evaluate.py`.
 
+<!-- if-then:begin sha=9f06d9ac -->
+Refuses a change that breaks a rule written in AGENTS.md and names the rule.
+
+| if | then | expect |
+|---|---|---|
+| you want to see the bundled bad change bad-05 (a planted hardcoded password) refused | run `bash scripts/planted-demo.sh` | exit 1, last lines below |
+
+```text
+no-hardcoded-password: src/db.py adds a line matching (?i)password\s*=\s*["'][^"']+["']
+```
+
+| caught | limit |
+|---|---|
+| rule no-hardcoded-password matched on src/db.py | Prose rules in AGENTS.md are not machine-checked, and a required test means a path pattern matched, not that the test exercises the change. |
+
+Exit 1 here is the gate holding this repo's own planted cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Requirements: `evaluate.py` and `agents-lint` need only Python 3 and its standard library. The tests and `mutants.py` need pytest, installed from the hash-locked `requirements-dev.txt`.
 
 Where this fits: OWASP LLM Top 10 2025 LLM06 Excessive Agency; NIST AI RMF function GOVERN. Sources in SOURCES.md.
 
-Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanically in CI, so a change that breaks a rule fails the build instead of relying on the agent or the reviewer remembering it.
+Teams adopting agentic coding tools need their AGENTS.md rules enforced mechanically in CI. A change that breaks a rule then fails the build. Nobody has to rely on the agent or the reviewer remembering it.
 
 `agents-lint` reads a fenced rules block in `AGENTS.md` and a unified diff, prints one line per violation, and exits 1 on any. Rule kinds: forbidden paths, a required test for each source change, forbidden added content (secret pattern), commit subject format, and a file-count limit. Python 3 standard library only, no network, no model call.
 
@@ -63,19 +81,19 @@ good changes passed: 2/2
 
 Each fixture under `fixtures/` is a synthetic change (`change.diff`, `message.txt`, `expect.txt`). Every bad change must exit 1 and name its rule; every good change must exit 0 with no output. In CI, run it on a real change with `git log -1 --format=%B > msg.txt; git diff origin/main...HEAD | ./agents-lint --rules AGENTS.md --diff - --message msg.txt`. Without `--message` the commit-subject rule does not run; the diff rules do.
 
-Tests: `python3 -m pytest -q` checks that the block between `results:start` and `results:end` equals the `python3 evaluate.py` output, the exit-code contract, that zero rules fails closed (exit 2), and that dropping a rule from `AGENTS.md` makes its fixture slip through.
+Tests: `python3 -m pytest -q` checks four things. The block between `results:start` and `results:end` equals the `python3 evaluate.py` output. The exit-code contract holds. Zero rules fails closed (exit 2). Dropping a rule from `AGENTS.md` makes its fixture slip through.
 
 ## Normal procedure
 
 1. From the repo root run `python3 evaluate.py`. It runs `agents-lint` once for every directory under `fixtures/`, prints one row each, and exits with code zero only when every row passes.
-2. Read the rows. A row for a bad fixture passes when the linter exits with code one and names the rule written in that fixture's `expect.txt`. A row for a good fixture passes when the linter exits with code zero and prints nothing. The two lines at the end count the bad changes caught and the good changes passed, and each count must be equal on both sides of the slash.
+2. Read the rows. A row for a bad fixture passes when the linter exits with code one and names the rule written in that fixture's `expect.txt`. A row for a good fixture passes when the linter exits with code zero and prints nothing. The two lines at the end count the bad changes caught and the good changes passed. Each count must be equal on both sides of the slash.
 3. PASS means every row reads `PASS` and the last line reads as quoted here:
 
 ```text
 good changes passed: 2/2
 ```
 
-4. Run `python3 mutants.py` to prove the tests can fail. It copies the repo to a temporary directory, applies each planted edit to `agents-lint` or to the rules block of `AGENTS.md`, and requires `tests/test_proof.py` to go red. PASS ends with `mutants killed 18/18`.
+4. Run `python3 mutants.py` to prove the tests can fail. It copies the repo to a temporary directory. It applies each planted edit to `agents-lint` or to the rules block of `AGENTS.md`. It requires `tests/test_proof.py` to go red. PASS ends with `mutants killed 18/18`.
 
 Lint one fixture yourself: `./agents-lint --rules AGENTS.md --diff fixtures/bad-04-src-without-test/change.diff` (exit 0 clean, 1 violations, 2 usage error or no rules).
 
@@ -93,8 +111,8 @@ Lint one fixture yourself: `./agents-lint --rules AGENTS.md --diff fixtures/bad-
 
 The gate printed PASS but a change that broke a written rule was merged.
 
-1. Freeze: stop treating a green run of this gate as permission to merge, require a human review of every change until the gap is closed, and record the repo commit and the change that slipped through.
-2. Replay: save that change's diff and commit message as a new directory under `fixtures/` with an `expect.txt` that names the rule it should trip. Run `./agents-lint` on it. If it exits with code zero, add or fix the rule line in the `AGENTS.md` block (that file is itself protected by the self-edit rule, so land the edit as a reviewed exception) and add a mutant for it to `mutants.py`. Then run `python3 evaluate.py` and `python3 mutants.py` and expect the last lines quoted under Test and mutation evidence.
+1. Freeze: stop treating a green run of this gate as permission to merge. Require a human review of every change until the gap is closed. Record the repo commit and the change that slipped through.
+2. Replay: save that change's diff and commit message as a new directory under `fixtures/` with an `expect.txt` that names the rule it should trip. Run `./agents-lint` on it. If it exits with code zero, add or fix the rule line in the `AGENTS.md` block. That file is itself protected by the self-edit rule, so land the edit as a reviewed exception. Then add a mutant for it to `mutants.py`. Then run `python3 evaluate.py` and `python3 mutants.py` and expect the last lines quoted under Test and mutation evidence.
 3. Tell: the owner (michael@puodziukas.dev) and every team whose CI runs this gate. Name the missing rule and the Limitations item that covers it.
 
 ## Honesty Statement
